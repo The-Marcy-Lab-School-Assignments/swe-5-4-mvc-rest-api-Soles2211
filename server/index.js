@@ -1,15 +1,15 @@
-const express = require('express');
-const path = require('path');
+const express = require("express");
+const path = require("path");
 
 const app = express();
-const pathToFrontend = path.join(__dirname, '../frontend');
+const pathToFrontend = path.join(__dirname, "../frontend");
 
 ////////////////////////
 // Middleware
 ////////////////////////
 
 const logRoutes = (req, res, next) => {
-  const time = (new Date()).toLocaleString();
+  const time = new Date().toLocaleString();
   console.log(`${req.method}: ${req.originalUrl} - ${time}`);
   next();
 };
@@ -22,16 +22,15 @@ app.use(express.json());
 // In-Memory Database
 ////////////////////////
 
-
 // Increments and returns a unique id each time it is called.
 let id = 1;
 const getId = () => id++;
 
 // Seed data — do not remove
 const todos = [
-  { id: getId(), task: 'Buy groceries', isDone: false },
-  { id: getId(), task: 'Walk the dog', isDone: true },
-  { id: getId(), task: 'Read a book', isDone: false },
+  { id: getId(), task: "Buy groceries", isDone: false },
+  { id: getId(), task: "Walk the dog", isDone: true },
+  { id: getId(), task: "Read a book", isDone: false },
 ];
 
 ////////////////////////
@@ -53,7 +52,7 @@ const findTodo = (req, res) => {
   const todo = todos.find((todo) => todo.id === Number(id));
 
   if (!todo) {
-    return res.status(404).send({ message: `No todo with the id ${id}`});
+    return res.status(404).send({ message: `No todo with the id ${id}` });
   }
   res.status(200).send(todo);
 };
@@ -65,13 +64,13 @@ const findTodo = (req, res) => {
 const createTodo = (req, res) => {
   const { task } = req.body;
   if (!task) {
-    return res.status(400).send({ message: 'Invalid Name' });
+    return res.status(400).send({ message: "Invalid Task" });
   }
 
   const newTodo = { task, id: getId(), isDone: false };
   todos.push(newTodo);
   res.status(201).send(newTodo);
-}
+};
 
 // TODO: PATCH /api/todos/:id
 // Request body: { isDone }
@@ -79,15 +78,15 @@ const createTodo = (req, res) => {
 // Error: 404 if no todo with that id
 const updateTodo = (req, res) => {
   const { isDone } = req.body;
-  const { id } = req.params; 
+  const { id } = req.params;
   const todo = todos.find((todo) => todo.id === Number(id));
-  if(!todo) {
-    res.status(404).send({ message: `No fellow with the id ${id}`});
+  if (!todo) {
+    res.status(404).send({ message: `No task with the id ${id}` });
   }
 
   todo.isDone = isDone;
   res.status(200).send(todo);
-}
+};
 
 // TODO: DELETE /api/todos/:id
 // Response: 204, no content
@@ -96,25 +95,25 @@ const deleteTodo = (req, res) => {
   const { id } = req.params;
   const todoIndex = todos.findIndex((todo) => todo.id === Number(id));
 
-  if(todoIndex < 0){
-    return res.status(404).send({ message: `No fellow with the id ${id}`});
+  if (todoIndex < 0) {
+    return res.status(404).send({ message: `No task with the id ${id}` });
   }
 
   todos.splice(todoIndex, 1);
   res.sendStatus(204);
-}
+};
 
 // TODO: Catch-all handler — send a 404 JSON error for unmatched /api routes,
 // or serve index.html for all other routes (SPA fallback)
 
-app.get('/api/todos', getTodos);
-app.get('/api/todos/:id', findTodo);
-app.post('/api/todos', createTodo);
-app.patch('/api/todos/:id', updateTodo);
-app.delete('/api/todos/:id', deleteTodo);
+app.get("/api/todos", getTodos);
+app.get("/api/todos/:id", findTodo);
+app.post("/api/todos", createTodo);
+app.patch("/api/todos/:id", updateTodo);
+app.delete("/api/todos/:id", deleteTodo);
 
 app.use((req, res) => {
-  res.status(404).send({ error: `Not found: ${req.originalUrl}`});
+  res.status(404).send({ error: `Not found: ${req.originalUrl}` });
 });
 
 const port = 8080;
