@@ -7,7 +7,7 @@ const app = express();
 const pathToFrontend = path.join(__dirname, "../frontend");
 
 ////////////////////////
-// Middleware
+// Middleware1`
 ////////////////////////
 
 const logRoutes = (req, res, next) => {
